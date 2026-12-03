@@ -1,0 +1,82 @@
+name: p19-tool-gateway
+services:
+  db:
+    image: p19-tool-gateway-db:local
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile.db
+    environment:
+      POSTGRES_DB: p19
+      POSTGRES_USER: p19
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p19 -d p19"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://p19:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/p19
+      AUTH_KEYS: '{"${P19_API_KEY:?Set P19_API_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"local-engineer","role":"operator"},"${P19_VIEWER_KEY:?Set P19_VIEWER_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"support-viewer","role":"viewer"},"${P19_PARTNER_KEY:?Set P19_PARTNER_KEY in .env}":{"tenant_id":"partner-tenant","caller_id":"partner-agent","role":"viewer"}}'
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  ui:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5219:8080"
+    environment:
+      BACKEND_UPSTREAM: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  tracing:
+    image: jaegertracing/all-in-one:1.64.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16719:16686"
+    restart: unless-stopped
+  ui-tests:
+    build:
+      context: ./frontend
+      target: test
+    profiles: [test]
+  tests:
+    build:
+      context: ./backend
+      target: test
+    profiles: [test]
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://p19:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@test-db:5432/p19_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+  test-db:
+    image: postgres:16-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_DB: p19_test
+      POSTGRES_USER: p19
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p19 -d p19_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  postgres-data:

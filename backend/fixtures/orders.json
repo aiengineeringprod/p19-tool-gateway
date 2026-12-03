@@ -1,0 +1,10 @@
+{
+  "learning-lab": {
+    "ORD-1001": {"status": "shipped", "total": 84.5, "currency": "EUR", "item_count": 3, "customer_email": "ana.lima@example.com", "street": "12 Rue Exemple"},
+    "ORD-1002": {"status": "processing", "total": 19.0, "currency": "EUR", "item_count": 1, "customer_email": "ben.ortiz@example.com", "street": "4 Main St"},
+    "ORD-1003": {"status": "delivered", "total": 240.0, "currency": "EUR", "item_count": 6, "customer_email": "chen.wu@example.com", "street": "88 Lake Rd"}
+  },
+  "partner-tenant": {
+    "ORD-2001": {"status": "pending", "total": 512.25, "currency": "USD", "item_count": 9, "customer_email": "dana.kim@example.org", "street": "9 Harbour Way"}
+  }
+}

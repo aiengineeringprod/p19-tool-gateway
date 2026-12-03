@@ -1,0 +1,246 @@
+{
+  "dataset": "p19-tool-gateway scenarios",
+  "version": "1.0.0",
+  "description": "Versioned regression scenarios. Each names a principal, a request and the outcome the gateway must produce. Principals: operator, viewer, partner.",
+  "scenarios": [
+    {
+      "id": "read-order-ok",
+      "principal": "operator",
+      "request": {
+        "tool": "lookup_order",
+        "arguments": {
+          "order_id": "ORD-1001"
+        }
+      },
+      "expect": {
+        "status": "succeeded",
+        "attempts": 1,
+        "result_is_error": false
+      }
+    },
+    {
+      "id": "read-order-not-found",
+      "principal": "operator",
+      "request": {
+        "tool": "lookup_order",
+        "arguments": {
+          "order_id": "ORD-9999"
+        }
+      },
+      "expect": {
+        "status": "succeeded",
+        "structured": {
+          "found": false
+        }
+      }
+    },
+    {
+      "id": "read-kb-untrusted",
+      "principal": "viewer",
+      "request": {
+        "tool": "search_kb",
+        "arguments": {
+          "query": "refund escalation"
+        },
+        "caller_id": "support-viewer"
+      },
+      "expect": {
+        "status": "succeeded",
+        "structured": {
+          "trust": "untrusted"
+        }
+      }
+    },
+    {
+      "id": "deny-viewer-write",
+      "principal": "viewer",
+      "request": {
+        "tool": "create_ticket",
+        "arguments": {
+          "title": "Refund now"
+        },
+        "caller_id": "support-viewer"
+      },
+      "expect": {
+        "status": "denied",
+        "decision_code": "TOOL_NOT_ALLOWED",
+        "side_effects": 0
+      }
+    },
+    {
+      "id": "deny-unknown-tool",
+      "principal": "operator",
+      "request": {
+        "tool": "delete_account",
+        "arguments": {}
+      },
+      "expect": {
+        "status": "denied",
+        "decision_code": "TOOL_NOT_ALLOWED"
+      }
+    },
+    {
+      "id": "deny-partner-write",
+      "principal": "partner",
+      "request": {
+        "tool": "create_ticket",
+        "arguments": {
+          "title": "Partner write"
+        },
+        "tenant_id": "partner-tenant",
+        "caller_id": "partner-agent"
+      },
+      "expect": {
+        "status": "denied",
+        "decision_code": "TOOL_NOT_ALLOWED"
+      }
+    },
+    {
+      "id": "deny-oversized",
+      "principal": "operator",
+      "request": {
+        "tool": "search_kb",
+        "arguments": {
+          "query": "@repeat:x:9000"
+        }
+      },
+      "expect": {
+        "status": "denied",
+        "decision_code": "PAYLOAD_TOO_LARGE"
+      },
+      "description": "Argument string of 9000 bytes is above the 8192-byte bound; the runner expands @repeat:<char>:<count>."
+    },
+    {
+      "id": "reject-bad-order-id",
+      "principal": "operator",
+      "request": {
+        "tool": "lookup_order",
+        "arguments": {
+          "order_id": "ORD-1"
+        }
+      },
+      "expect": {
+        "status": "rejected",
+        "error_code": "VALIDATION_FAILED",
+        "attempts": 0
+      }
+    },
+    {
+      "id": "reject-tenant-in-arguments",
+      "principal": "operator",
+      "request": {
+        "tool": "lookup_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "tenant_id": "partner-tenant"
+        }
+      },
+      "expect": {
+        "status": "rejected",
+        "error_code": "VALIDATION_FAILED"
+      }
+    },
+    {
+      "id": "retry-transient-read",
+      "principal": "operator",
+      "request": {
+        "tool": "lookup_order",
+        "arguments": {
+          "order_id": "ORD-1002"
+        },
+        "simulate": "transient_once",
+        "max_retries": 1
+      },
+      "expect": {
+        "status": "succeeded",
+        "attempts": 2
+      }
+    },
+    {
+      "id": "fail-transient-no-retry",
+      "principal": "operator",
+      "request": {
+        "tool": "lookup_order",
+        "arguments": {
+          "order_id": "ORD-1002"
+        },
+        "simulate": "transient_once",
+        "max_retries": 0
+      },
+      "expect": {
+        "status": "failed",
+        "error_code": "DEPENDENCY_UNAVAILABLE",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "timeout-read",
+      "principal": "operator",
+      "request": {
+        "tool": "search_kb",
+        "arguments": {
+          "query": "refund"
+        },
+        "simulate": "timeout",
+        "deadline_seconds": 0.1,
+        "max_retries": 1
+      },
+      "expect": {
+        "status": "timed_out",
+        "error_code": "DEPENDENCY_TIMEOUT",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "write-ok",
+      "principal": "operator",
+      "request": {
+        "tool": "create_ticket",
+        "arguments": {
+          "title": "Printer on fire",
+          "priority": "high"
+        }
+      },
+      "expect": {
+        "status": "succeeded",
+        "side_effects": 1
+      }
+    },
+    {
+      "id": "write-timeout-unknown",
+      "principal": "operator",
+      "request": {
+        "tool": "create_ticket",
+        "arguments": {
+          "title": "Timeout ticket"
+        },
+        "simulate": "timeout",
+        "deadline_seconds": 0.1,
+        "max_retries": 2
+      },
+      "expect": {
+        "status": "unknown_outcome",
+        "error_code": "UNKNOWN_REMOTE_OUTCOME",
+        "attempts": 1,
+        "side_effects": 0
+      }
+    },
+    {
+      "id": "write-unavailable-not-retried",
+      "principal": "operator",
+      "request": {
+        "tool": "create_ticket",
+        "arguments": {
+          "title": "Outage ticket"
+        },
+        "simulate": "unavailable",
+        "max_retries": 2
+      },
+      "expect": {
+        "status": "failed",
+        "attempts": 1,
+        "side_effects": 0
+      }
+    }
+  ]
+}

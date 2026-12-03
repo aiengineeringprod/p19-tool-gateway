@@ -1,0 +1,114 @@
+{
+  "dataset": "p19-tool-gateway scenarios",
+  "dataset_version": "1.0.0",
+  "dataset_sha256": "da0def8868f964b807455293dff4c097da81ce8727462c1edbc58ff4a6664d24",
+  "generated_at": "2026-12-03T10:37:46+00:00",
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Darwin"
+  },
+  "scenarios_total": 15,
+  "scenarios_passed": 15,
+  "results": [
+    {
+      "id": "read-order-ok",
+      "passed": true,
+      "status": "succeeded",
+      "problems": []
+    },
+    {
+      "id": "read-order-not-found",
+      "passed": true,
+      "status": "succeeded",
+      "problems": []
+    },
+    {
+      "id": "read-kb-untrusted",
+      "passed": true,
+      "status": "succeeded",
+      "problems": []
+    },
+    {
+      "id": "deny-viewer-write",
+      "passed": true,
+      "status": "denied",
+      "problems": []
+    },
+    {
+      "id": "deny-unknown-tool",
+      "passed": true,
+      "status": "denied",
+      "problems": []
+    },
+    {
+      "id": "deny-partner-write",
+      "passed": true,
+      "status": "denied",
+      "problems": []
+    },
+    {
+      "id": "deny-oversized",
+      "passed": true,
+      "status": "denied",
+      "problems": []
+    },
+    {
+      "id": "reject-bad-order-id",
+      "passed": true,
+      "status": "rejected",
+      "problems": []
+    },
+    {
+      "id": "reject-tenant-in-arguments",
+      "passed": true,
+      "status": "rejected",
+      "problems": []
+    },
+    {
+      "id": "retry-transient-read",
+      "passed": true,
+      "status": "succeeded",
+      "problems": []
+    },
+    {
+      "id": "fail-transient-no-retry",
+      "passed": true,
+      "status": "failed",
+      "problems": []
+    },
+    {
+      "id": "timeout-read",
+      "passed": true,
+      "status": "timed_out",
+      "problems": []
+    },
+    {
+      "id": "write-ok",
+      "passed": true,
+      "status": "succeeded",
+      "problems": []
+    },
+    {
+      "id": "write-timeout-unknown",
+      "passed": true,
+      "status": "unknown_outcome",
+      "problems": []
+    },
+    {
+      "id": "write-unavailable-not-retried",
+      "passed": true,
+      "status": "failed",
+      "problems": []
+    }
+  ],
+  "latency": {
+    "calls": 300,
+    "concurrency": 8,
+    "tool": "lookup_order (read, fixture)",
+    "p50_ms": 0.121,
+    "p95_ms": 0.214,
+    "p99_ms": 0.449,
+    "throughput_per_second": 7285.7,
+    "scope": "in-process gateway overhead with in-memory store; not a database or network benchmark"
+  }
+}
