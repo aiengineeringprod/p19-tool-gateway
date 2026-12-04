@@ -8,13 +8,15 @@ import type { LucideIcon } from "lucide-react";
 import GatewayPath from "./GatewayPath";
 import Knowledge from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
+import { QrCode } from "lucide-react";
 import { formatLatency, outcomeSentence, presets, shortId, statusLabel } from "./format";
 import type { Preset } from "./format";
 import type {
   ApiOperation, AuditEvent, PolicySummary, Simulation, Session, TaxonomyEntry, ToolCallRecord, ToolCatalogEntry,
 } from "./types";
 
-const knowledgePages = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const knowledgePages = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const workspacePages = ["Gateway Console", "Audit Trail"];
 
 type CallValues = {
@@ -176,9 +178,9 @@ export default function App() {
         <div className="project-switch"><span className="project-icon">19</span><div>Tool Gateway<small>Volume 05 / Project 19</small></div><ChevronRight size={15} /></div>
         <nav aria-label="Main navigation">
           <span className="nav-label">WORKSPACE</span>
-          {workspacePages.map((label, index) => nav(label, [Send, Activity][index]))}
+          {workspacePages.map((label, index) => nav(label, [Send, QrCode, Activity][index]))}
           <span className="nav-label knowledge-label"><BookOpen size={13} /> KNOWLEDGE BASE</span>
-          {knowledgePages.map((label, index) => nav(label, [Info, Code2, Layers, BookOpen, Braces][index], true))}
+          {knowledgePages.map((label, index) => nav(label, [Info, QrCode, Code2, Layers, BookOpen, Braces][index], true))}
         </nav>
         <div className="sidebar-bottom">
           {nav("Check My Understanding", CircleHelp)}
@@ -297,9 +299,10 @@ export default function App() {
             </div>
           </section>}
 
-          {knowledgePages.filter((label) => label !== "API Explorer").includes(page) &&
+          {knowledgePages.filter((label) => label !== "API Explorer" && label !== "From the Book").includes(page) &&
             <Knowledge page={page} module={module} setModule={setModule} source={source} demo={records.find((item) => item.tool === "lookup_order") ?? null} />}
-          {page === "Check My Understanding" && <Quiz />}
+          {page === "From the Book" && <BookLink />}
+        {page === "Check My Understanding" && <Quiz />}
           <footer><span>P19 / Tool Gateway</span><span>Learning project. Fixture tools by default. No production certification.</span></footer>
         </main>
       </div>
