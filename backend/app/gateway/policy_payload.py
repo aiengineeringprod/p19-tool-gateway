@@ -2,6 +2,7 @@
 
 Oversized or deeply nested input is refused with a stable code. The check is iterative, so a
 hostile nesting depth cannot exhaust the Python stack here.
+Depth is checked before JSON serialization, which uses recursive encoding.
 """
 
 import json
@@ -25,9 +26,9 @@ def nesting_depth(value: Any) -> int:
 
 
 def check_payload(arguments: dict, *, max_bytes: int, max_depth: int) -> Verdict:
+    if nesting_depth(arguments) > max_depth:
+        return Verdict.deny("PAYLOAD_TOO_DEEP", f"Arguments nest deeper than {max_depth} levels")
     encoded = json.dumps(arguments, separators=(",", ":"), default=str).encode()
     if len(encoded) > max_bytes:
         return Verdict.deny("PAYLOAD_TOO_LARGE", f"Arguments exceed {max_bytes} bytes")
-    if nesting_depth(arguments) > max_depth:
-        return Verdict.deny("PAYLOAD_TOO_DEEP", f"Arguments nest deeper than {max_depth} levels")
     return Verdict.allow("argument size and depth within limits")

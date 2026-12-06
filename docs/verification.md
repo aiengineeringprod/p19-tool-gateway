@@ -1,5 +1,36 @@
 # Verification
 
+## Current fixture container release (2026-12-06)
+
+[Source-matched report](../../../quality/ci-checks/p19-browser-release/results.json):
+**87 backend / 12 frontend / 7 browser tests passed, zero skipped**.
+Compose configuration, runtime/test image builds, readiness, OpenAPI/Swagger,
+browser scenarios and cleanup passed. Eleven fresh README-linked screenshots
+are persisted in `docs/screenshots/`.
+
+The browser exercises allow/deny decisions, write-timeout unknown outcomes without
+blind retries, audit events, learning/source/API menus, seven-answer quiz grading
+and mobile layout. `P19_API_KEY` is the canonical process credential;
+`P19_E2E_KEY` remains an alias.
+
+The [initial failed attempt](../../../quality/ci-checks/p19-browser-release/attempt-ci-p19-9c7e220e8882-results.json)
+and its logs are retained: recursive JSON encoding preceded the nesting guard.
+Depth is now checked before serialization; the existing 5,000-level regression
+passes in Python 3.11. Targeted Ruff checks passed. Both temporary stacks and
+their volumes were removed.
+
+Repeat from this project:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p19 --browser
+```
+
+This was an isolated working-tree fixture run, not hosted Actions, a clean-checkout
+release, live Azure verification or independent acceptance. Existing databases
+were untouched. Historical scenario/load measurements below were not rerun.
+
+## Historical native verification
+
 This document maps each PRD acceptance criterion and functional requirement to the test or evidence
 that covers it, and states what was run. Results are from the build environment recorded below.
 

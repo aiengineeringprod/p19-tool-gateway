@@ -18,9 +18,8 @@ curl -s http://127.0.0.1:5219/api/v1/session   # 401 without a key; connect in t
 - Jaeger traces: http://127.0.0.1:16719
 - Readiness: `curl -s http://127.0.0.1:5219/health/ready`
 
-> **Verification status:** in this build environment the Docker engine did not respond
-> (`docker info` timed out), so `docker compose up` was **not run**. The stack was verified natively
-> instead (see below and `docs/verification.md`). Run the command above to confirm Compose on your machine.
+> The original build ran natively while Docker was unavailable. Current fixture Compose/browser
+> evidence is recorded in [verification](docs/verification.md).
 
 Tests inside the containers: `docker compose --profile test run --rm tests` and `docker compose --profile test run --rm ui-tests`.
 
@@ -127,7 +126,7 @@ Full threat model, residual risks and troubleshooting: [docs/security-and-runboo
 
 ## Known limitations and deferred controls
 
-- Compose was not run in the verification environment (Docker engine unresponsive). Native run only.
+- The original native build did not run Compose; current fixture container evidence is recorded separately.
 - Rate limiter and gateway state are per process. A multi-replica deployment needs a shared limiter.
 - Audit append-only is enforced by application code. Revoke UPDATE and DELETE on `audit_events` in production.
 - No retention job for tool results. Results are kept until a retention policy is implemented (deferred).
@@ -161,12 +160,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p19
+python3 .github/scripts/compose_ci.py --project-id p19 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or
